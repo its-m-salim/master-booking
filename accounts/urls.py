@@ -5,11 +5,6 @@ from .views import *
 
 
 
-router = DefaultRouter()
-router.register('categories', CategoryViewSet, basename='category')
-router.register('services', ServiceViewSet, basename='service')
-
-
 
 urlpatterns = [
     path('register/', RegisterAPIView.as_view(), name='register'),
@@ -20,5 +15,4 @@ urlpatterns = [
     path('master/profile/', MasterProfileView.as_view(), name='master-profile'),
     path('favorites/', FavoriteListCreateAPIView.as_view(), name='favorites'),
     path('favorites/<int:pk>/', FavoriteDeleteAPIView.as_view(), name='favorite-delete'),
-    path('', include(router.urls)),
 ]

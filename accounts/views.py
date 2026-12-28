@@ -116,28 +116,3 @@ class FavoriteDeleteAPIView(generics.DestroyAPIView):
 
 
 
-class CategoryViewSet(ModelViewSet):
-
-    queryset = Category.objects.all()
-    serializer_class = CategorySerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
-
-
-
-
-
-
-
-
-
-
-class ServiceViewSet(ModelViewSet):
-    serializer_class = ServiceSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
-
-
-    queryset = Service.objects.select_related('master', 'category').filter(master__role='master')
-    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter ]
-    filterset_fields = ['category', 'master', 'price']
-    search_fields = ['name', 'description']
-    ordering_fields = ['price', 'duration_minutes']
