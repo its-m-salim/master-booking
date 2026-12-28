@@ -14,7 +14,7 @@ from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.viewsets import ModelViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
-
+from bookings.permissions import IsMaster, IsClient
 
 
 
@@ -75,7 +75,7 @@ class LogoutAPIView(APIView):
 
 class MasterProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = MasterProfileSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsMaster]
 
     def get_object(self):
         profile, created = MasterProfile.objects.get_or_create(user=self.request.user)
@@ -90,20 +90,16 @@ class MasterProfileView(generics.RetrieveUpdateAPIView):
 
 class FavoriteListCreateAPIView(generics.ListCreateAPIView):
     serializer_class = FavoriteSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsClient ]
 
     def get_queryset(self):
         return Favorite.objects.filter(client=self.request.user)
     
 
 
-
-
-
-
 class FavoriteDeleteAPIView(generics.DestroyAPIView):
     serializer_class = FavoriteSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsClient]
 
     def get_queryset(self):
         if self.request.user.role != 'client':

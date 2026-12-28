@@ -13,10 +13,7 @@ class User(AbstractUser):
     ]
 
     role = models.CharField( max_length=6, choices = CHOICES, default='client')
-    phone = models.CharField(max_length=13,unique=True,null=True,blank=True)
-
-
-
+    phone = models.CharField(max_length=13, unique=True, null=True, blank=True)
 
 
 
@@ -29,10 +26,6 @@ class MasterProfile(models.Model):
 
 
 
-
-
-
-
 class Favorite(models.Model):
     client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='favorites')
     master = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name='favorited_by')
@@ -40,9 +33,4 @@ class Favorite(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint (fields=['client', 'master'],name='unique_favorite')]
-
-
-
-
-
 

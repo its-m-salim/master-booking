@@ -16,18 +16,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ['username', 'phone', 'password']
 
     def create(self, validated_data):
-        user = User.objects.create_user(
-            username=validated_data['username'],
-            password=validated_data['password'],
-            phone=validated_data['phone'],
-        )
+        user = User.objects.create_user(**validated_data)
         return user
 
-
-
-
-
-    
 
 
 
@@ -46,10 +37,6 @@ class MasterProfileSerializer(serializers.ModelSerializer):
         model = MasterProfile
         fields = ['id', 'user', 'bio', 'experience_years', 'address']
         read_only_fields = ['user']
-
-
-
-
 
 
 

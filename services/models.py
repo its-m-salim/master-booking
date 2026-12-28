@@ -4,8 +4,6 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 
 
-
-
 # Create your models here.
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -13,10 +11,6 @@ class Category(models.Model):
 
     def str(self):
         return self.name
-
-
-
-
 
 
 class Service(models.Model):
@@ -27,5 +21,6 @@ class Service(models.Model):
     duration_minutes = models.PositiveSmallIntegerField(validators=[MinValueValidator(5)],)
     description = models.TextField(blank=True)
 
-    def str(self):
+    def __str__(self):
         return self.name
+
