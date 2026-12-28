@@ -23,7 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('bookings/', include('bookings.urls')),
-    # path('reviews', include('reviews.urls')),
+    path('reviews', include('reviews.urls')),
     path('services/', include('services.urls')),
     path('schema/', SpectacularAPIView.as_view(), name='schema'),    
     path('swagger/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),

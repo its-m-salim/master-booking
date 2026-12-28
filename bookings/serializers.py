@@ -29,18 +29,17 @@ class SlotSerializer(serializers.ModelSerializer):
 
 
 class GenerateSlotsSerializer(serializers.Serializer):
-    time_from = serializers.DateTimeField()
-    time_to = serializers.DateTimeField()
     step = serializers.IntegerField(min_value=10, max_value=300)
+    time_from = serializers.TimeField(required=False)
+    time_to = serializers.TimeField(required=False)
 
     def validate(self, attrs):
-        if attrs['time_from'] >= attrs['time_to']:
+        time_from = attrs.get('time_from')
+        time_to = attrs.get('time_to')
+
+        if time_from and time_to and time_from >= time_to:
             raise serializers.ValidationError('time_from must be earlier than time_to')
 
-        
-        if attrs['time_from'].date() != attrs['time_to'].date():
-            raise serializers.ValidationError('time_from and time_to must be on the same day')
-       
         return attrs
 
 
