@@ -22,3 +22,7 @@ class IsClientOrReadOnly(BasePermission):
             return True
         
         return request.user.role == 'client'
+
+class IsClient(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.role == 'client'

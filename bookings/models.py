@@ -8,6 +8,13 @@ class Slot(models.Model):
     start_at = models.DateTimeField()
     master = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
+    def __str__(self):
+        return f"{self.master.username} - {self.start_at}"
+
+
+
+
+
 
 
 class Booking(models.Model):
@@ -25,4 +32,7 @@ class Booking(models.Model):
     status = models.CharField(choices=STATUSES, default='active')
     comment = models.TextField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    
+
+
+    def __str__(self):
+        return f"{self.client.username} - {self.service.name} - {self.status}"
