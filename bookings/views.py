@@ -11,7 +11,7 @@ from .permissions import*
 from rest_framework.response import Response
 from datetime import timedelta, datetime
 from django.utils import timezone
-
+from reviews.models import Review
 
 
 def user_bookings(user):
@@ -73,21 +73,29 @@ class GenerateSlots(APIView):
     def post(self, request):
         serializer = GenerateSlotsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
 
-        current = serializer.validated_data['time_from']
-        end = serializer.validated_data['time_to']
-        step = serializer.validated_data['step']
+        now = timezone.localtime()
+        current = now + timedelta(minutes=1)
+        end = now.replace(hour=23, minute=59, second=0, microsecond=0)
+
+        if 'time_from' in data:
+            current = now.replace(hour=data['time_from'].hour, minute=data['time_from'].minute)
+        if 'time_to' in data:
+            end = now.replace(hour=data['time_to'].hour, minute=data['time_to'].minute)
+
+        count = 0
 
         while current < end:
-            exists = Slot.objects.filter(master = request.user, start_at = current).exists()
+            exists = Slot.objects.filter(master=request.user, start_at=current).exists()
 
             if not exists and current > timezone.now():
-                Slot.objects.create(master = request.user, start_at = current)
+                Slot.objects.create(master=request.user, start_at=current)
+                count += 1
 
-            current += timedelta(minutes = step)
+            current += timedelta(minutes=data['step'])
 
-        return Response({'message': 'slots created'}, status=status.HTTP_201_CREATED)
-
+        return Response({'created': count}, status=status.HTTP_201_CREATED)
 
 class BookingsList(generics.ListCreateAPIView):
     serializer_class = BookingSerializer
@@ -100,7 +108,7 @@ class BookingsList(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         service = serializer.validated_data['service']
-        serializer.save(client=self.request.user, price=service.price)
+        serializer.save(client = self.request.user, price = service.price)
 
 
 
@@ -195,6 +203,7 @@ class MasterStats(APIView):
 
         return Response({
             'active': active.count(),
+            'rating': Review.objects.filter(booking__slot__master=request.user).aggregate(avg=Avg('rating'))['avg'],
             'done': done.count(),
             'cancelled': cancelled.count(),
             'income': done.aggregate(total=Sum('price'))['total'] or 0,
