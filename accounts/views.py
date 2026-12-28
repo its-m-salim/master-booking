@@ -4,12 +4,18 @@ from rest_framework.response import Response
 from rest_framework import status, generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
-from .serializers import RegisterSerializer, ProfileSerializer, FavoriteSerializer, MasterProfileSerializer
+from .serializers import *
 from django.contrib.auth import authenticate
-from .models import User, Favorite
+from .models import *
 from rest_framework.exceptions import PermissionDenied
 from django.db.models import Q
-from .models import MasterProfile
+from rest_framework.viewsets import ModelViewSet
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.viewsets import ModelViewSet
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter, OrderingFilter
+
+
 
 
 class RegisterAPIView(APIView):
@@ -68,8 +74,8 @@ class LogoutAPIView(APIView):
 
 
 class MasterProfileView(generics.RetrieveUpdateAPIView):
-    IsAuthenticated = [authenticate]
     serializer_class = MasterProfileSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_object(self):
         profile, created = MasterProfile.objects.get_or_create(user=self.request.user)
@@ -103,3 +109,35 @@ class FavoriteDeleteAPIView(generics.DestroyAPIView):
         if self.request.user.role != 'client':
             return Favorite.objects.none()
         return Favorite.objects.filter(client=self.request.user)
+
+
+
+
+
+
+
+class CategoryViewSet(ModelViewSet):
+
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+
+
+
+
+
+
+
+
+
+class ServiceViewSet(ModelViewSet):
+    serializer_class = ServiceSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+
+    queryset = Service.objects.select_related('master', 'category').filter(master__role='master')
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter ]
+    filterset_fields = ['category', 'master', 'price']
+    search_fields = ['name', 'description']
+    ordering_fields = ['price', 'duration_minutes']

@@ -1,5 +1,15 @@
 from rest_framework import serializers
-from .models import User , MasterProfile , Favorite
+from .models import *
+
+
+
+
+
+class CategorySerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Category
+        fields = '__all__'
 
 
 
@@ -63,3 +73,15 @@ class FavoriteSerializer(serializers.ModelSerializer):
         if user.favorites.filter(master=value).exists():
             raise serializers.ValidationError( 'This master is already in favourite')
         return value
+
+
+
+
+
+
+
+class ServiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
+        fields = '__all__'
+        read_only_fields = ['master']
